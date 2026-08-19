@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Research Peptides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFFFF;
+    --bg-soft:#F7F8F7;
+    --border:#E3E6E3;
+    --text:#1C221E;
+    --text-dim:#5F6B62;
+    --text-faint:#94A098;
+    --accent:#3E6B52;
+    --accent-soft:#EAF1EC;
+    --font:'Inter', -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:var(--font); color:var(--text); background:var(--bg); line-height:1.6;}
+  a{color:inherit;}
+
+  /* ---------- GATE ---------- */
+  #gate{position:fixed; inset:0; z-index:100; background:var(--bg); display:flex; align-items:center; justify-content:center; padding:24px;}
+  #gate.hidden{display:none;}
+  .gate-box{width:100%; max-width:360px; text-align:left;}
+  .gate-title{font-size:19px; font-weight:600; margin-bottom:8px;}
+  .gate-sub{font-size:14px; color:var(--text-dim); margin-bottom:24px;}
+  .gate-field label{display:block; font-size:13px; color:var(--text-dim); margin-bottom:6px;}
+  .gate-field input{width:100%; border:1px solid var(--border); border-radius:6px; padding:10px 12px; font-size:15px; font-family:var(--font); color:var(--text); outline:none;}
+  .gate-field input:focus{border-color:var(--accent);}
+  .gate-error{font-size:13px; color:#B3453A; margin-top:8px; min-height:16px;}
+  .gate-submit{width:100%; margin-top:16px; background:var(--accent); color:#fff; border:none; border-radius:6px; font-size:14px; font-weight:500; padding:11px 14px; cursor:pointer;}
+  .gate-submit:hover{opacity:.92;}
+  .gate-footnote{margin-top:20px; font-size:13px; color:var(--text-faint);}
+
+  /* ---------- ADMIN GATE (second password, editor-only) ---------- */
+  #admin-gate{position:fixed; inset:0; z-index:90; background:rgba(28,34,30,.45); display:flex; align-items:center; justify-content:center; padding:24px;}
+  #admin-gate.hidden{display:none;}
+  .admin-gate-box{width:100%; max-width:320px; background:#fff; border:1px solid var(--border); border-radius:8px; padding:22px; text-align:left;}
+  .admin-gate-cancel{display:block; margin-top:12px; font-size:13px; color:var(--text-dim); background:none; border:none; cursor:pointer; padding:0;}
+  .admin-gate-cancel:hover{color:var(--text);}
+
+  /* ---------- SITE ---------- */
+  #site.hidden{display:none;}
+  header.site-header{border-bottom:1px solid var(--border); padding:20px 32px; display:flex; align-items:center; justify-content:space-between;}
+  .brand{font-size:16px; font-weight:600;}
+  nav.site-nav{display:flex; gap:24px; font-size:14px; color:var(--text-dim); align-items:center;}
+  nav.site-nav a{text-decoration:none;}
+  nav.site-nav a:hover{color:var(--text);}
+  .nav-btn{font:inherit; font-size:14px; color:var(--text-dim); background:none; border:none; cursor:pointer; padding:0;}
+  .nav-btn:hover{color:var(--text);}
+  .nav-account{font-size:13px; color:var(--text-dim); display:flex; align-items:center; gap:10px;}
+
+  .newsletter{background:var(--bg-soft); border:1px solid var(--border); border-radius:8px; padding:22px 24px; max-width:520px;}
+  .newsletter h3{font-size:15px; font-weight:600; margin-bottom:6px;}
+  .newsletter p{font-size:13px; color:var(--text-dim); margin-bottom:14px;}
+  .newsletter-row{display:flex; gap:8px; flex-wrap:wrap;}
+  .newsletter-row input[type="email"]{flex:1; min-width:180px; border:1px solid var(--border); border-radius:6px; padding:9px 12px; font-size:14px; font-family:var(--font); color:var(--text); outline:none;}
+  .newsletter-row input[type="email"]:focus{border-color:var(--accent);}
+  .newsletter-row button{background:var(--accent); color:#fff; border:none; border-radius:6px; padding:9px 16px; font-size:14px; font-weight:500; cursor:pointer;}
+  .newsletter-row button:hover{opacity:.92;}
+  .newsletter-msg{font-size:13px; margin-top:10px; min-height:16px;}
+  .newsletter-msg.ok{color:var(--accent);}
+  .newsletter-msg.err{color:#B3453A;}
+  .hp-field{position:absolute; left:-9999px;}
+
+  .hero{padding:64px 32px 48px; max-width:640px;}
+  h1{font-size:32px; font-weight:600; letter-spacing:-.01em; margin-bottom:14px;}
+  .hero p{font-size:15px; color:var(--text-dim);}
+
+  .section{padding:0 32px 56px;}
+  .section h2{font-size:14px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--text-dim); margin-bottom:20px;}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:16px;}
+  .card{border:1px solid var(--border); border-radius:8px; padding:18px; display:flex; flex-direction:column; gap:10px;}
+  .card-name{font-size:15px; font-weight:600;}
+  .card-tag{font-size:12px; color:var(--text-faint);}
+  .card-specs{font-size:13px; color:var(--text-dim); display:flex; flex-direction:column; gap:3px;}
+  .card-bottom{margin-top:auto; padding-top:12px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;}
+  .price{font-size:15px; font-weight:600;}
+  .price small{font-weight:400; color:var(--text-faint); font-size:12px;}
+  .btn{font-size:13px; font-weight:500; color:var(--accent); background:var(--accent-soft); border:none; border-radius:6px; padding:7px 12px; cursor:pointer;}
+  .btn:hover{opacity:.85;}
+
+  .notice{background:var(--bg-soft); border:1px solid var(--border); border-radius:8px; padding:18px 20px; font-size:13px; color:var(--text-dim); max-width:640px;}
+  .notice strong{color:var(--text);}
+
+  footer{padding:28px 32px 40px; border-top:1px solid var(--border); font-size:13px; color:var(--text-faint); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;}
+
+  /* ---------- ADMIN / EDITOR ---------- */
+  #admin-panel{display:none; background:var(--bg-soft); border:1px solid var(--border); border-radius:8px; padding:20px; margin-bottom:32px;}
+  #admin-panel.open{display:block;}
+  .admin-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:6px; flex-wrap:wrap; gap:8px;}
+  .admin-head h3{font-size:15px; font-weight:600;}
+  .admin-help{font-size:13px; color:var(--text-dim); margin-bottom:16px;}
+  .admin-row{background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:14px; margin-bottom:12px; display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); gap:10px;}
+  .admin-row label{display:block; font-size:11px; color:var(--text-faint); margin-bottom:4px;}
+  .admin-row input{width:100%; border:1px solid var(--border); border-radius:5px; padding:7px 9px; font-size:13px; font-family:var(--font); color:var(--text);}
+  .admin-row input:focus{outline:none; border-color:var(--accent);}
+  .admin-row-actions{grid-column:1 / -1; display:flex; justify-content:flex-end;}
+  .admin-remove{font-size:12px; color:#B3453A; background:none; border:none; cursor:pointer; padding:4px 0;}
+  .admin-actions{display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .admin-btn{font-size:13px; font-weight:500; border-radius:6px; padding:9px 14px; cursor:pointer; border:1px solid var(--border); background:#fff; color:var(--text);}
+  .admin-btn:hover{background:var(--bg-soft);}
+  .admin-btn.primary{background:var(--accent); color:#fff; border-color:var(--accent);}
+  .admin-btn.primary:hover{opacity:.92;}
+
+  @media(max-width:640px){
+    header.site-header{padding:16px 20px;}
+    nav.site-nav{gap:14px;}
+    .hero{padding:48px 20px 36px;}
+    h1{font-size:26px;}
+    .section{padding:0 20px 44px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ PASSWORD GATE ============ -->
+<div id="gate">
+  <div class="gate-box">
+    <div class="gate-title">Enter access code</div>
+    <div class="gate-sub">This catalog is private. Enter your code to continue.</div>
+    <form id="gate-form" autocomplete="off">
+      <div class="gate-field">
+        <label for="gate-pass">Access code</label>
+        <input type="password" id="gate-pass" placeholder="Enter code" autocomplete="off">
+      </div>
+      <div class="gate-error" id="gate-error"></div>
+      <button type="submit" class="gate-submit">Continue</button>
+    </form>
+    <div class="gate-footnote">Don't have a code? Contact us to request access.</div>
+  </div>
+</div>
+
+<!-- ============ ADMIN GATE (separate editor password) ============ -->
+<div id="admin-gate" class="hidden">
+  <div class="admin-gate-box">
+    <div class="gate-title">Editor access</div>
+    <div class="gate-sub">Enter the editor code to make changes to the catalog.</div>
+    <form id="admin-gate-form" autocomplete="off">
+      <div class="gate-field">
+        <label for="admin-gate-pass">Editor code</label>
+        <input type="password" id="admin-gate-pass" placeholder="Enter code" autocomplete="off">
+      </div>
+      <div class="gate-error" id="admin-gate-error"></div>
+      <button type="submit" class="gate-submit">Unlock editor</button>
+    </form>
+    <button type="button" class="admin-gate-cancel" id="admin-gate-cancel">Cancel</button>
+  </div>
+</div>
+
+<!-- ============ MAIN SITE ============ -->
+<div id="site" class="hidden">
+
+  <header class="site-header">
+    <div class="brand">Peptide Co.</div>
+    <nav class="site-nav">
+      <a href="#catalog">Catalog</a>
+      <a href="#notice">Notice</a>
+      <button class="nav-btn" id="toggle-admin">Edit catalog</button>
+      <span class="nav-account" id="account-area">
+        <button class="nav-btn" id="login-btn">Log in / Sign up</button>
+      </span>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Research peptides, clearly documented.</h1>
+    <p>Browse the catalog below. Pricing and specs are placeholders — swap in your own before this goes live.</p>
+
+    <div class="newsletter">
+      <h3>Get updates</h3>
+      <p>New batches, restocks, and offers — no spam.</p>
+      <form id="newsletter-form" name="newsletter" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+        <input type="hidden" name="form-name" value="newsletter">
+        <p class="hp-field"><label>Don't fill this out: <input name="bot-field"></label></p>
+        <div class="newsletter-row">
+          <input type="email" name="email" id="newsletter-email" placeholder="you@email.com" required>
+          <button type="submit">Sign up</button>
+        </div>
+        <div class="newsletter-msg" id="newsletter-msg"></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="section" id="catalog">
+    <h2>Catalog</h2>
+
+    <div id="admin-panel">
+      <div class="admin-head"><h3>Edit catalog</h3></div>
+      <div class="admin-help">Change any field below and click "Save changes" — updates go live immediately, no re-upload needed.</div>
+      <div id="admin-rows"></div>
+      <div class="admin-actions">
+        <button class="admin-btn" id="add-product">Add product</button>
+        <button class="admin-btn primary" id="save-catalog">Save changes</button>
+      </div>
+      <div class="newsletter-msg" id="save-msg"></div>
+    </div>
+
+    <div class="grid" id="product-grid"></div>
+  </section>
+
+  <section class="section" id="notice">
+    <h2>Notice</h2>
+    <div class="notice">
+      <strong>For laboratory research use only.</strong> Not for human or veterinary use, not a drug, food, or cosmetic, and not intended to diagnose, treat, cure, or prevent any disease.
+    </div>
+  </section>
+
+  <footer>
+    <span>© Peptide Co. — placeholder storefront</span>
+    <span>Update copy, pricing, and legal notices before launch</span>
+  </footer>
+</div>
+
+<script>
+  // ---- simple client-side gate ----
+  // NOTE: this checks the password in the browser, so it's a casual gate,
+  // not real security — anyone who views page source can read the code.
+  // For anything that needs to stay actually private, use server-side
+  // auth or your host's built-in password protection instead.
+  var ACCESS_CODE = "peptide2026";
+
+  var gate = document.getElementById('gate');
+  var site = document.getElementById('site');
+  var form = document.getElementById('gate-form');
+  var input = document.getElementById('gate-pass');
+  var errorEl = document.getElementById('gate-error');
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    if(input.value === ACCESS_CODE){
+      gate.classList.add('hidden');
+      site.classList.remove('hidden');
+    } else {
+      errorEl.textContent = 'Incorrect code. Try again.';
+      input.value = '';
+      input.focus();
+    }
+  });
+
+  // ---- product data ----
+  // These are the fallback/starting values. On load, we try to fetch the
+  // live catalog from the Netlify Function below — if that succeeds, it
+  // replaces this list.
+  var products = [
+    {name:"BPC-157", tag:"5mg vial", purity:"99.1% purity", batch:"Batch BC-0417", storage:"Store at -20°C", price:"$54.00"},
+    {name:"TB-500", tag:"5mg vial", purity:"98.7% purity", batch:"Batch TB-1182", storage:"Store at -20°C", price:"$62.00"},
+    {name:"AOD9604", tag:"5mg vial", purity:"99.3% purity", batch:"Batch AD-0295", storage:"Store at -20°C", price:"$49.00"},
+    {name:"Ipamorelin", tag:"5mg vial", purity:"99.0% purity", batch:"Batch IP-0733", storage:"Store at -20°C", price:"$45.00"},
+    {name:"CJC-1295 (no DAC)", tag:"5mg vial", purity:"98.9% purity", batch:"Batch CJ-0561", storage:"Store at -20°C", price:"$58.00"},
+    {name:"Semaglutide", tag:"5mg vial", purity:"99.4% purity", batch:"Batch SG-0908", storage:"Store at -20°C", price:"$89.00"}
+  ];
+
+  var grid = document.getElementById('product-grid');
+  var adminRows = document.getElementById('admin-rows');
+
+  function renderGrid(){
+    grid.innerHTML = '';
+    products.forEach(function(p){
+      var card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML =
+        '<div>' +
+          '<div class="card-name"></div>' +
+          '<div class="card-tag"></div>' +
+        '</div>' +
+        '<div class="card-specs">' +
+          '<span class="spec-purity"></span>' +
+          '<span class="spec-batch"></span>' +
+          '<span class="spec-storage"></span>' +
+        '</div>' +
+        '<div class="card-bottom">' +
+          '<div class="price"></div>' +
+          '<button class="btn">View COA</button>' +
+        '</div>';
+      card.querySelector('.card-name').textContent = p.name;
+      card.querySelector('.card-tag').textContent = p.tag;
+      card.querySelector('.spec-purity').textContent = p.purity;
+      card.querySelector('.spec-batch').textContent = p.batch;
+      card.querySelector('.spec-storage').textContent = p.storage;
+      var priceEl = card.querySelector('.price');
+      priceEl.textContent = p.price + ' ';
+      var small = document.createElement('small');
+      small.textContent = '/ vial';
+      priceEl.appendChild(small);
+      grid.appendChild(card);
+    });
+  }
+
+  var FIELDS = [
+    {key:'name', label:'Name'},
+    {key:'tag', label:'Tag'},
+    {key:'purity', label:'Purity'},
+    {key:'batch', label:'Batch ref'},
+    {key:'storage', label:'Storage'},
+    {key:'price', label:'Price'}
+  ];
+
+  function renderAdmin(){
+    adminRows.innerHTML = '';
+    products.forEach(function(p, idx){
+      var row = document.createElement('div');
+      row.className = 'admin-row';
+      FIELDS.forEach(function(f){
+        var wrap = document.createElement('div');
+        var label = document.createElement('label');
+        label.textContent = f.label;
+        var inp = document.createElement('input');
+        inp.type = 'text';
+        inp.value = p[f.key];
+        inp.addEventListener('input', function(){
+          products[idx][f.key] = inp.value;
+          renderGrid();
+        });
+        wrap.appendChild(label);
+        wrap.appendChild(inp);
+        row.appendChild(wrap);
+      });
+      var actions = document.createElement('div');
+      actions.className = 'admin-row-actions';
+      var removeBtn = document.createElement('button');
+      removeBtn.className = 'admin-remove';
+      removeBtn.type = 'button';
+      removeBtn.textContent = 'Remove product';
+      removeBtn.addEventListener('click', function(){
+        products.splice(idx, 1);
+        renderAdmin();
+        renderGrid();
+      });
+      actions.appendChild(removeBtn);
+      row.appendChild(actions);
+      adminRows.appendChild(row);
+    });
+  }
+
+  // ---- second password gate, just for the editor ----
+  // Keep this different from ACCESS_CODE above — customers who have the
+  // site password should NOT automatically be able to edit the catalog.
+  var ADMIN_CODE = "admin2026";
+  var adminUnlocked = false;
+
+  var adminPanel = document.getElementById('admin-panel');
+  var adminGate = document.getElementById('admin-gate');
+  var adminGateForm = document.getElementById('admin-gate-form');
+  var adminGateInput = document.getElementById('admin-gate-pass');
+  var adminGateError = document.getElementById('admin-gate-error');
+  var currentAdminCode = ''; // remembered after unlock, sent with saves to authorize them server-side
+
+  document.getElementById('toggle-admin').addEventListener('click', function(){
+    if(adminUnlocked){
+      adminPanel.classList.toggle('open');
+      return;
+    }
+    adminGateError.textContent = '';
+    adminGateInput.value = '';
+    adminGate.classList.remove('hidden');
+    adminGateInput.focus();
+  });
+
+  adminGateForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    if(adminGateInput.value === ADMIN_CODE){
+      adminUnlocked = true;
+      currentAdminCode = adminGateInput.value;
+      adminGate.classList.add('hidden');
+      adminPanel.classList.add('open');
+    } else {
+      adminGateError.textContent = 'Incorrect code. Try again.';
+      adminGateInput.value = '';
+      adminGateInput.focus();
+    }
+  });
+
+  document.getElementById('admin-gate-cancel').addEventListener('click', function(){
+    adminGate.classList.add('hidden');
+  });
+
+  document.getElementById('add-product').addEventListener('click', function(){
+    products.push({name:"New product", tag:"5mg vial", purity:"", batch:"", storage:"", price:""});
+    renderAdmin();
+    renderGrid();
+  });
+
+  // ---- load the live catalog from Netlify Blobs on page load ----
+  // Falls back silently to the hardcoded defaults above if the function
+  // isn't reachable yet (e.g. testing this file locally, or before the
+  // function has been deployed).
+  fetch('/.netlify/functions/catalog')
+    .then(function(res){ return res.ok ? res.json() : null; })
+    .then(function(data){
+      if(data && Array.isArray(data) && data.length){
+        products = data;
+        renderGrid();
+        renderAdmin();
+      }
+    })
+    .catch(function(){ /* stay on defaults */ });
+
+  // ---- save changes live ----
+  var saveMsg = document.getElementById('save-msg');
+  document.getElementById('save-catalog').addEventListener('click', function(){
+    saveMsg.textContent = 'Saving...';
+    saveMsg.className = 'newsletter-msg';
+    fetch('/.netlify/functions/catalog', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-admin-code': currentAdminCode
+      },
+      body: JSON.stringify(products)
+    }).then(function(res){
+      if(res.ok){
+        saveMsg.textContent = 'Saved — changes are live.';
+        saveMsg.className = 'newsletter-msg ok';
+        return;
+      }
+      if(res.status === 401){
+        saveMsg.textContent = 'Save rejected — the server\'s ADMIN_SECRET doesn\'t match the editor code (see setup notes).';
+        saveMsg.className = 'newsletter-msg err';
+        return;
+      }
+      if(res.status === 404){
+        saveMsg.textContent = 'Save failed (404) — the catalog function isn\'t deployed. Redeploy using the zip file, not just the HTML.';
+        saveMsg.className = 'newsletter-msg err';
+        return;
+      }
+      return res.text().then(function(body){
+        saveMsg.textContent = 'Save failed (' + res.status + '): ' + body.slice(0, 200);
+        saveMsg.className = 'newsletter-msg err';
+      });
+    }).catch(function(err){
+      saveMsg.textContent = "Couldn't reach the server: " + err.message + ' (check you\'re on the live Netlify site, not a local file)';
+      saveMsg.className = 'newsletter-msg err';
+    });
+  });
+
+  // ---- newsletter signup (Netlify Forms) ----
+  // Submits via fetch so the page doesn't navigate away. Netlify collects
+  // submissions into your site's Forms dashboard automatically — no
+  // backend code needed, as long as this file is deployed on Netlify.
+  var newsletterForm = document.getElementById('newsletter-form');
+  var newsletterMsg = document.getElementById('newsletter-msg');
+
+  function encodeFormData(form){
+    return new URLSearchParams(new FormData(form)).toString();
+  }
+
+  newsletterForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    newsletterMsg.textContent = '';
+    newsletterMsg.className = 'newsletter-msg';
+    fetch('/', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      body: encodeFormData(newsletterForm)
+    }).then(function(res){
+      if(res.ok){
+        newsletterMsg.textContent = "You're on the list.";
+        newsletterMsg.className = 'newsletter-msg ok';
+        newsletterForm.reset();
+      } else {
+        throw new Error('Bad response');
+      }
+    }).catch(function(){
+      newsletterMsg.textContent = "Couldn't sign up — try again in a moment.";
+      newsletterMsg.className = 'newsletter-msg err';
+    });
+  });
+
+  // ---- accounts (Netlify Identity) ----
+  // Netlify hosts the actual login/signup backend for you — this just
+  // opens their widget and reacts to login/logout. Requires Identity to
+  // be turned on for this site in Netlify: Site configuration > Identity
+  // > Enable Identity. Won't work when opening this file locally with
+  // file:// — it needs to be running on your deployed Netlify site.
+  var accountArea = document.getElementById('account-area');
+
+  function renderAccountArea(user){
+    if(user){
+      accountArea.innerHTML =
+        '<span>Signed in as ' + (user.email || 'account') + '</span>' +
+        '<button class="nav-btn" id="logout-btn">Log out</button>';
+      document.getElementById('logout-btn').addEventListener('click', function(){
+        window.netlifyIdentity && window.netlifyIdentity.logout();
+      });
+    } else {
+      accountArea.innerHTML = '<button class="nav-btn" id="login-btn">Log in / Sign up</button>';
+      document.getElementById('login-btn').addEventListener('click', function(){
+        window.netlifyIdentity && window.netlifyIdentity.open();
+      });
+    }
+  }
+
+  document.getElementById('login-btn').addEventListener('click', function(){
+    window.netlifyIdentity && window.netlifyIdentity.open();
+  });
+
+  if(window.netlifyIdentity){
+    window.netlifyIdentity.on('init', function(user){ renderAccountArea(user); });
+    window.netlifyIdentity.on('login', function(user){ renderAccountArea(user); window.netlifyIdentity.close(); });
+    window.netlifyIdentity.on('logout', function(){ renderAccountArea(null); });
+  }
+
+  renderGrid();
+  renderAdmin();
+</script>
+
+<script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+
+</body>
+</html>
